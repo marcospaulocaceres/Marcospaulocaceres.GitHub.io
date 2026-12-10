@@ -1,421 +1,54 @@
 
 <!DOCTYPE html>
-<html lang="pt-PT">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TradePro 2.0</title>
+<html lang="pt-PT"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TradePro 3.0</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:16px;background:#080d16;color:white;font-family:Arial,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-h1{color:#36d399;margin:0}
-h2{font-size:19px}
-small,.muted{color:#8b9bb4}
-.card{background:#121c2c;padding:16px;border-radius:14px;margin-bottom:14px;border:1px solid #26354b}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.label{color:#9eacc1;font-size:13px}
-.value{font-size:25px;font-weight:bold;margin:10px 0}
-.green{color:#36d399}
-.red{color:#ff6470}
-button,select,input{width:100%;padding:13px;border-radius:9px;border:1px solid #34445b;background:#1a293d;color:white;font-size:15px;margin:6px 0}
-button{background:#167c58;font-weight:bold}
-.sell{background:#a1293d}
-.secondary{background:#26354b}
-canvas{width:100%;height:230px;background:#0b1422;border-radius:8px}
-.history{border-bottom:1px solid #34445b;padding:10px 0;font-size:14px}
-.signal{padding:12px;border-radius:9px;background:#1a293d;margin-top:8px}
-</style>
-</head>
-<body>
-
-<header>
-<h1>TRADEPRO 2.0</h1>
-<span class="green">● ONLINE</span>
-</header>
-
-<div class="card">
-<div class="label">SALDO DISPONÍVEL</div>
-<div class="value" id="balance">€100,00</div>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#080d16;color:#f5f7fb;font-family:Arial,sans-serif}main{max-width:1050px;margin:auto}h1{color:#29d3a0;font-size:38px}h2{font-size:21px}.card{background:#121e30;border:1px solid #2a3b55;border-radius:17px;padding:20px;margin:15px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.muted{color:#9aa9bf}.big{font-size:30px;font-weight:bold;margin:8px 0}.green{color:#29d3a0}.red{color:#ff5d70}.yellow{color:#f6c85f}.markets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.market{padding:14px;background:#0b1422;border:1px solid #2a3b55;border-radius:12px;cursor:pointer}.market.active{border-color:#29d3a0}.price{font-size:22px;font-weight:bold;margin:8px 0}select,input,button{width:100%;padding:13px;border-radius:10px;border:1px solid #3b506d;background:#1a2a40;color:white;margin:7px 0;font-size:16px}button{cursor:pointer;font-weight:bold}.buy{background:#087e5d}.sell{background:#a92d43}.secondary{background:#26364e}canvas{width:100%;height:230px;background:#0b1422;border-radius:10px}.row{display:flex;gap:12px}.row>*{flex:1}.note{font-size:13px;line-height:1.5;color:#9aa9bf}table{width:100%;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #2a3b55}@media(max-width:680px){.grid,.markets{grid-template-columns:1fr}.row{flex-direction:column}body{padding:12px}}
+</style></head><body><main>
+<header><h1>TRADEPRO 3.0</h1><b class="green">● SIMULAÇÃO</b></header>
+<section class="card"><div class="grid"><div><div class="muted">SALDO DISPONÍVEL</div><div class="big" id="cash">100,00 €</div></div><div><div class="muted">VALOR DA CARTEIRA</div><div class="big" id="wallet">0,00 €</div></div><div><div class="muted">LUCRO / PREJUÍZO</div><div class="big green" id="pnl">0,00 €</div></div><div><div class="muted">RISCO SUGERIDO (1%)</div><div class="big" id="risk">1,00 €</div></div></div><p class="note">Conta virtual. Nenhuma ordem é enviada a uma corretora.</p></section>
 <div class="grid">
-<div><div class="label">VALOR DA CARTEIRA</div><strong id="invested">€0,00</strong></div>
-<div><div class="label">LUCRO/PREJUÍZO</div><strong id="profit">€0,00</strong></div>
-</div>
-</div>
-
-<div class="card">
-<h2>Mercados</h2>
-<select id="asset" onchange="loadChart()">
-<option value="bitcoin">Bitcoin (BTC)</option>
-<option value="ethereum">Ethereum (ETH)</option>
-</select>
-<div class="label">Preço atual</div>
-<div class="value" id="price">A carregar...</div>
-<div id="change" class="muted">A obter dados...</div>
-</div>
-
-<div class="card">
-<h2>Gráfico de velas</h2>
-<div class="label">Bitcoin / Ethereum — últimos 7 dias</div>
-<canvas id="chart" width="700" height="300"></canvas>
-<small>Velas aproximadas a partir de preços horários, não são cotações OHLC oficiais.</small>
-</div>
-
-<div class="card">
-<h2>Indicadores técnicos</h2>
-<div class="grid">
-<div>
-<div class="label">RSI (14)</div>
-<div class="value" id="rsi">--</div>
-</div>
-<div>
-<div class="label">MACD</div>
-<div class="value" id="macd">--</div>
-</div>
-<div>
-<div class="label">EMA 9</div>
-<strong id="ema9">--</strong>
-</div>
-<div>
-<div class="label">EMA 21</div>
-<strong id="ema21">--</strong>
-</div>
-</div>
-<div class="signal" id="signal">A aguardar análise...</div>
-</div>
-
-<div class="card">
-<h2>Nova operação</h2>
-<div class="label">Valor da operação (€)</div>
-<input id="amount" type="number" min="1" step="0.01" value="5">
-
-<div class="grid">
-<div>
-<div class="label">Stop-loss (%)</div>
-<input id="stop" type="number" min="0" max="50" value="2">
-</div>
-<div>
-<div class="label">Take-profit (%)</div>
-<input id="take" type="number" min="0" max="100" value="4">
-</div>
-</div>
-
-<button onclick="trade('buy')">COMPRAR</button>
-<button class="sell" onclick="trade('sell')">VENDER</button>
-<small>Ordens exclusivamente simuladas.</small>
-</div>
-
-<div class="card">
-<h2>Gestão de risco</h2>
-<div class="label">Risco máximo sugerido: 1%</div>
-<div class="value green" id="risk">€1,00</div>
-<div class="label">Capital disponível</div>
-<strong id="capital">€100,00</strong>
-</div>
-
-<div class="card">
-<h2>Carteira</h2>
-<div id="portfolio">Sem ativos comprados.</div>
-</div>
-
-<div class="card">
-<h2>Histórico</h2>
-<div id="history">Nenhuma operação.</div>
-</div>
-
-<button class="secondary" onclick="refreshPrices()">ATUALIZAR MERCADO</button>
-<small>TradePro 2.0 — Simulador educativo.</small>
-
+<section class="card"><h2>Mercados</h2><div class="markets">
+<div class="market active" data-s="bitcoin"><b>Bitcoin (BTC)</b><div class="price" id="p-bitcoin">A carregar…</div><span id="c-bitcoin" class="muted">—</span></div>
+<div class="market" data-s="ethereum"><b>Ethereum (ETH)</b><div class="price" id="p-ethereum">A carregar…</div><span id="c-ethereum" class="muted">—</span></div>
+<div class="market" data-s="AAPL"><b>Apple (AAPL)</b><div class="price" id="p-AAPL">—</div><span id="c-AAPL" class="muted">Requer API</span></div>
+<div class="market" data-s="TSLA"><b>Tesla (TSLA)</b><div class="price" id="p-TSLA">—</div><span id="c-TSLA" class="muted">Requer API</span></div>
+<div class="market" data-s="NVDA"><b>Nvidia (NVDA)</b><div class="price" id="p-NVDA">—</div><span id="c-NVDA" class="muted">Requer API</span></div></div>
+<p class="note">Criptomoedas usam dados públicos CoinGecko. Para ações, adicione uma chave Twelve Data abaixo; sem ela, as cotações ficam indisponíveis.</p></section>
+<section class="card"><h2 id="assetTitle">Bitcoin (BTC)</h2><div class="muted">PREÇO ATUAL</div><div class="big" id="current">—</div><div id="change" class="muted">A obter dados…</div><hr style="border-color:#2a3b55"><h3>Sinais técnicos</h3><div id="signal" class="yellow">A analisar…</div><p class="note" id="indicators">RSI: — · MACD: —</p><p class="note">Indicadores educativos. Não são previsões nem garantem resultados.</p></section></div>
+<section class="card"><h2>Gráfico de velas · 1 hora</h2><canvas id="chart" width="1000" height="300"></canvas><p class="note" id="chartInfo">A carregar histórico…</p></section>
+<div class="grid"><section class="card"><h2>Nova operação simulada</h2><label class="muted">Ativo</label><select id="asset"><option value="bitcoin">Bitcoin (BTC)</option><option value="ethereum">Ethereum (ETH)</option><option value="AAPL">Apple (AAPL)</option><option value="TSLA">Tesla (TSLA)</option><option value="NVDA">Nvidia (NVDA)</option></select><label class="muted">Valor da operação (€)</label><input id="amount" type="number" min="1" value="5"><div class="row"><button class="buy" id="buy">COMPRAR</button><button class="sell" id="sell">VENDER</button></div><p class="note">Operações apenas virtuais. Venda limitada à quantidade existente na carteira.</p></section>
+<section class="card"><h2>Configurar cotações de ações</h2><label class="muted">Chave API Twelve Data</label><input id="key" type="password" placeholder="Cole a sua chave API"><button class="secondary" id="save">GUARDAR CHAVE</button><p class="note">Obtenha uma chave em <a href="https://twelvedata.com/" style="color:#29d3a0">twelvedata.com</a>. A chave fica guardada neste navegador. Planos gratuitos podem ter limites ou atraso nos dados.</p></section></div>
+<section class="card"><h2>Carteira</h2><div id="holdings" class="muted">Sem posições.</div></section><section class="card"><h2>Histórico</h2><div id="history" class="muted">Sem operações.</div></section>
+<div class="row"><button class="secondary" id="refresh">ATUALIZAR DADOS</button><button class="secondary" id="reset">REINICIAR SIMULAÇÃO</button></div>
+<footer class="note" style="text-align:center;padding:18px">TradePro 3.0 — Simulador educativo de trading. Não executa operações reais.</footer>
+</main>
 <script>
-const KEY="tradepro";
-
-let data=JSON.parse(localStorage.getItem(KEY)||"null")||{
-cash:100,holdings:{},history:[],realized:0
-};
-
-let prices={bitcoin:0,ethereum:0};
-let changes={bitcoin:0,ethereum:0};
-let candles={bitcoin:[],ethereum:[]};
-let lastTrigger={};
-
-function euro(v){
-return new Intl.NumberFormat("pt-PT",{
-style:"currency",currency:"EUR"
-}).format(v);
-}
-
-function save(){
-localStorage.setItem(KEY,JSON.stringify(data));
-render();
-}
-
-function selected(){
-return document.getElementById("asset").value;
-}
-
-async function refreshPrices(){
-try{
-const ids="bitcoin,ethereum";
-const r=await fetch(
-"https://api.coingecko.com/api/v3/simple/price?ids="+ids+"&vs_currencies=eur&include_24hr_change=true"
-);
-if(!r.ok)throw Error("Cotação indisponível");
-const d=await r.json();
-
-for(const id of ["bitcoin","ethereum"]){
-prices[id]=d[id].eur;
-changes[id]=d[id].eur_24h_change||0;
-}
-
-const a=selected();
-document.getElementById("price").textContent=euro(prices[a]);
-document.getElementById("change").textContent=
-(changes[a]>=0?"+":"")+changes[a].toFixed(2)+"% nas últimas 24h";
-document.getElementById("change").className=changes[a]>=0?"green":"red";
-
-autoRisk();
-render();
-await loadChart();
-
-}catch(e){
-document.getElementById("price").textContent="Cotação indisponível";
-document.getElementById("signal").textContent=
-"Não foi possível atualizar o mercado. Tente novamente.";
-}
-}
-
-async function loadChart(){
-const a=selected();
-if(!prices[a]){
-document.getElementById("signal").textContent="A aguardar cotação.";
-return;
-}
-try{
-const r=await fetch(
-"https://api.coingecko.com/api/v3/coins/"+a+
-"/market_chart?vs_currency=eur&days=7"
-);
-if(!r.ok)throw Error("Dados indisponíveis");
-const d=await r.json();
-const points=d.prices;
-
-let result=[];
-for(let i=0;i<points.length;i+=4){
-let group=points.slice(i,i+4);
-if(group.length<2)continue;
-let values=group.map(x=>x[1]);
-result.push({
-open:values[0],
-close:values[values.length-1],
-high:Math.max(...values),
-low:Math.min(...values)
-});
-}
-candles[a]=result;
-drawChart(result);
-calculateIndicators(result.map(x=>x.close));
-}catch(e){
-document.getElementById("signal").textContent=
-"Gráfico indisponível neste momento. As cotações podem continuar a funcionar.";
-}
-}
-
-function drawChart(data){
-const c=document.getElementById("chart");
-const ctx=c.getContext("2d");
-ctx.clearRect(0,0,c.width,c.height);
-if(!data.length)return;
-
-let min=Math.min(...data.map(x=>x.low));
-let max=Math.max(...data.map(x=>x.high));
-let range=max-min||1;
-let y=v=>c.height-20-(v-min)/range*(c.height-40);
-let step=c.width/data.length;
-
-data.forEach((v,i)=>{
-let x=i*step+step/2;
-let up=v.close>=v.open;
-ctx.strokeStyle=up?"#36d399":"#ff6470";
-ctx.fillStyle=ctx.strokeStyle;
-ctx.beginPath();
-ctx.moveTo(x,y(v.high));
-ctx.lineTo(x,y(v.low));
-ctx.stroke();
-let top=y(Math.max(v.open,v.close));
-let bottom=y(Math.min(v.open,v.close));
-ctx.fillRect(x-step*.3,top,step*.6,Math.max(2,bottom-top));
-});
-}
-
-function ema(values,period){
-if(values.length<period)return null;
-let k=2/(period+1);
-let result=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
-for(let i=period;i<values.length;i++){
-result=values[i]*k+result*(1-k);
-}
-return result;
-}
-
-function calculateIndicators(values){
-if(values.length<22){
-document.getElementById("signal").textContent=
-"A recolher dados suficientes para os indicadores.";
-return;
-}
-
-let gains=0,losses=0;
-for(let i=values.length-14;i<values.length;i++){
-let diff=values[i]-values[i-1];
-if(diff>0)gains+=diff;
-else losses-=diff;
-}
-let rs=losses===0?100:gains/losses;
-let rsi=100-(100/(1+rs));
-
-let e9=ema(values,9);
-let e21=ema(values,21);
-
-let shortSeries=[];
-for(let i=21;i<values.length;i++){
-shortSeries.push(
-ema(values.slice(0,i+1),12)-
-ema(values.slice(0,i+1),26)
-);
-}
-let macd=shortSeries[shortSeries.length-1];
-
-document.getElementById("rsi").textContent=rsi.toFixed(2);
-document.getElementById("macd").textContent=macd.toFixed(2);
-document.getElementById("ema9").textContent=euro(e9);
-document.getElementById("ema21").textContent=euro(e21);
-
-let message="Mercado sem sinal claro. Aguardar confirmação.";
-if(rsi<30&&e9>e21&&macd>0){
-message="Possível recuperação. Confirmar antes de operar.";
-}else if(rsi>70){
-message="RSI elevado: possível sobrecompra.";
-}else if(e9>e21&&macd>0){
-message="Tendência positiva segundo os indicadores.";
-}else if(e9<e21&&macd<0){
-message="Tendência negativa segundo os indicadores.";
-}
-document.getElementById("signal").textContent=message;
-}
-
-function trade(type){
-let a=selected();
-let amount=Number(document.getElementById("amount").value);
-let price=prices[a];
-
-if(!price||!Number.isFinite(amount)||amount<=0){
-alert("Verifique a cotação e o valor.");
-return;
-}
-
-let h=data.holdings[a]||{qty:0,avg:0,stop:0,take:0};
-
-if(type==="buy"){
-if(amount>data.cash){
-alert("Saldo insuficiente.");
-return;
-}
-let qty=amount/price;
-let total=h.qty+qty;
-h.avg=(h.qty*h.avg+amount)/total;
-h.qty=total;
-let sl=Number(document.getElementById("stop").value);
-let tp=Number(document.getElementById("take").value);
-h.stop=sl>0?price*(1-sl/100):0;
-h.take=tp>0?price*(1+tp/100):0;
-data.cash-=amount;
-data.holdings[a]=h;
-}else{
-let qty=amount/price;
-if(qty>h.qty){
-alert("Quantidade insuficiente na carteira.");
-return;
-}
-h.qty-=qty;
-data.cash+=amount;
-data.realized+=amount-qty*h.avg;
-if(h.qty<0.000000001)delete data.holdings[a];
-else data.holdings[a]=h;
-}
-
-data.history.unshift({
-type,asset:a,amount,price,date:new Date().toLocaleString("pt-PT")
-});
-data.history=data.history.slice(0,50);
-save();
-alert("Operação simulada registada!");
-}
-
-function autoRisk(){
-for(let a of ["bitcoin","ethereum"]){
-let h=data.holdings[a];
-let p=prices[a];
-if(!h||!p||!h.qty)continue;
-
-let type="";
-if(h.stop&&p<=h.stop)type="STOP-LOSS";
-else if(h.take&&p>=h.take)type="TAKE-PROFIT";
-if(!type||lastTrigger[a]===type)continue;
-
-let amount=h.qty*p;
-data.cash+=amount;
-data.realized+=amount-h.qty*h.avg;
-data.history.unshift({
-type:"sell",asset:a,amount,price:p,
-date:new Date().toLocaleString("pt-PT")+" — "+type
-});
-delete data.holdings[a];
-lastTrigger[a]=type;
-save();
-alert(type+" acionado em "+a.toUpperCase()+" (simulação).");
-}
-}
-
+const fmt=n=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n||0),names={bitcoin:'Bitcoin (BTC)',ethereum:'Ethereum (ETH)',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)'};
+let S={cash:100,hold:{},avg:{},hist:[],prices:{},changes:{},selected:'bitcoin',candles:[]};
+try{S={...S,...JSON.parse(localStorage.getItem('tp30')||'{}')}}catch(e){}
+const $=id=>document.getElementById(id);$('key').value=localStorage.getItem('tpkey')||'';
+function save(){localStorage.setItem('tp30',JSON.stringify(S))}
+function total(){return Object.entries(S.hold).reduce((a,[s,q])=>a+q*(S.prices[s]||0),0)}
 function render(){
-let total=0,cost=0,portfolio="";
-for(let a of ["bitcoin","ethereum"]){
-let h=data.holdings[a];
-if(!h)continue;
-let value=h.qty*(prices[a]||h.avg);
-total+=value;
-cost+=h.qty*h.avg;
-portfolio+=`
-<div class="history">
-<strong>${a.toUpperCase()}</strong><br>
-Quantidade: ${h.qty.toFixed(8)}<br>
-Valor: ${euro(value)}<br>
-Stop-loss: ${h.stop?euro(h.stop):"Desativado"}<br>
-Take-profit: ${h.take?euro(h.take):"Desativado"}
-</div>`;
+ $('cash').textContent=fmt(S.cash);$('wallet').textContent=fmt(total());
+ let cost=Object.entries(S.hold).reduce((a,[s,q])=>a+q*(S.avg[s]||0),0),profit=total()-cost;$('pnl').textContent=fmt(profit);$('pnl').className='big '+(profit>=0?'green':'red');$('risk').textContent=fmt(S.cash*.01);
+ $('holdings').innerHTML=Object.entries(S.hold).filter(([s,q])=>q>0).map(([s,q])=>`<p><b>${names[s]}</b><br>Quantidade: ${q.toFixed(8)} · Valor: ${fmt(q*(S.prices[s]||0))}</p>`).join('')||'Sem posições.';
+ $('history').innerHTML=S.hist.slice().reverse().map(x=>`<p><b class="${x.side==='COMPRA'?'green':'red'}">${x.side} ${names[x.s]}</b><br>${fmt(x.amount)} · ${fmt(x.price)}<br><span class="muted">${x.date}</span></p>`).join('')||'Sem operações.';
 }
-let result=data.realized+total-cost;
-document.getElementById("balance").textContent=euro(data.cash);
-document.getElementById("invested").textContent=euro(total);
-document.getElementById("profit").textContent=euro(result);
-document.getElementById("profit").className=result>=0?"green":"red";
-document.getElementById("capital").textContent=euro(data.cash);
-document.getElementById("risk").textContent=euro((data.cash+total)*.01);
-document.getElementById("portfolio").innerHTML=portfolio||"Sem ativos.";
-document.getElementById("history").innerHTML=data.history.length?
-data.history.map(h=>`
-<div class="history">
-<strong class="${h.type==="buy"?"green":"red"}">
-${h.type==="buy"?"COMPRA":"VENDA"} ${h.asset.toUpperCase()}
-</strong><br>
-Valor: ${euro(h.amount)}<br>
-Preço: ${euro(h.price)}<br>
-<small>${h.date}</small>
-</div>`).join(""):"Nenhuma operação.";
-}
-
-render();
-refreshPrices();
-setInterval(refreshPrices,60000);
-</script>
-</body>
-</html>
+function setP(s,p,c){S.prices[s]=+p;if(c!==undefined)S.changes[s]=+c;$('p-'+s).textContent=fmt(+p);$('c-'+s).textContent=(c>=0?'+':'')+(+c||0).toFixed(2)+'% 24h';$('c-'+s).className=c>=0?'green':'red'}
+async function crypto(){let r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=eur&ids=bitcoin,ethereum&price_change_percentage=24h');if(!r.ok)throw Error('CoinGecko indisponível');(await r.json()).forEach(x=>setP(x.id,x.current_price,x.price_change_percentage_24h))}
+async function quote(s){let k=localStorage.getItem('tpkey');if(!k)throw Error('Configure a chave Twelve Data');let r=await fetch(`https://api.twelvedata.com/quote?symbol=${s}&apikey=${encodeURIComponent(k)}`),d=await r.json();if(!d.close)throw Error(d.message||'Cotação indisponível');let p=+d.close,prev=+d.previous_close;setP(s,p,prev?(p-prev)/prev*100:0)}
+async function candles(s){if(['bitcoin','ethereum'].includes(s)){let sym=s==='bitcoin'?'BTCEUR':'ETHEUR',r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1h&limit=80`);if(!r.ok)throw Error('Candles cripto indisponíveis');return(await r.json()).map(k=>({o:+k[1],h:+k[2],l:+k[3],c:+k[4]}))}
+let k=localStorage.getItem('tpkey');if(!k)throw Error('Configure a chave Twelve Data');let r=await fetch(`https://api.twelvedata.com/time_series?symbol=${s}&interval=1h&outputsize=80&apikey=${k}`),d=await r.json();if(!d.values)throw Error(d.message||'Histórico indisponível');return d.values.reverse().map(x=>({o:+x.open,h:+x.high,l:+x.low,c:+x.close}))}
+function ema(a,n){let k=2/(n+1),o=[];a.forEach((v,i)=>o.push(i?v*k+o[i-1]*(1-k):v));return o}
+function draw(c){let x=$('chart'),ctx=x.getContext('2d'),w=x.width,h=x.height;ctx.clearRect(0,0,w,h);if(!c.length)return;let lo=Math.min(...c.map(v=>v.l)),hi=Math.max(...c.map(v=>v.h)),range=hi-lo||1,step=w/c.length; c.forEach((v,i)=>{let xx=i*step+step/2,y=p=>h-12-(p-lo)/range*(h-24),col=v.c>=v.o?'#29d3a0':'#ff5d70';ctx.strokeStyle=ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(xx,y(v.h));ctx.lineTo(xx,y(v.l));ctx.stroke();ctx.fillRect(xx-step*.28,y(Math.max(v.o,v.c)),step*.56,Math.max(2,y(Math.min(v.o,v.c))-y(Math.max(v.o,v.c))))})}
+async function selected(){let s=S.selected;$('assetTitle').textContent=names[s];$('asset').value=s;$('current').textContent=S.prices[s]?fmt(S.prices[s]):'—';let ch=S.changes[s];$('change').textContent=ch===undefined?'Variação indisponível':`${ch>=0?'+':''}${ch.toFixed(2)}% nas últimas 24h`;
+try{let c=await candles(s);S.candles=c;draw(c);let a=c.map(v=>v.c),g=0,l=0;for(let i=a.length-14;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}let rsi=l===0?100:100-100/(1+g/l),e12=ema(a,12),e26=ema(a,26),m=e12.map((v,i)=>v-e26[i]),sig=ema(m,9),macd=m.at(-1)-sig.at(-1);let msg='NEUTRO — aguardar confirmação',cl='yellow';if(rsi<35&&macd>0){msg='POSSÍVEL COMPRA — confirmar';cl='green'}else if(rsi>70&&macd<0){msg='POSSÍVEL VENDA — confirmar';cl='red'}$('signal').textContent=msg;$('signal').className=cl;$('indicators').textContent=`RSI(14): ${rsi.toFixed(1)} · MACD: ${macd.toFixed(4)}`;$('chartInfo').textContent='Candles horários. Histórico não é previsão.'}
+catch(e){$('signal').textContent='ANÁLISE INDISPONÍVEL';$('indicators').textContent=e.message;$('chartInfo').textContent=e.message;draw([])}}
+async function refresh(){ $('refresh').textContent='A ATUALIZAR…';try{await crypto()}catch(e){console.warn(e)}for(let s of ['AAPL','TSLA','NVDA'])try{await quote(s)}catch(e){$('c-'+s).textContent=e.message}await selected();render();$('refresh').textContent='ATUALIZAR DADOS'}
+document.querySelectorAll('.market').forEach(el=>el.onclick=()=>{document.querySelectorAll('.market').forEach(x=>x.classList.remove('active'));el.classList.add('active');S.selected=el.dataset.s;selected()});
+$('asset').onchange=e=>{S.selected=e.target.value;document.querySelectorAll('.market').forEach(x=>x.classList.toggle('active',x.dataset.s===S.selected));selected()};
+function trade(side){let s=$('asset').value,amount=+$('amount').value,p=S.prices[s];if(!p||amount<=0)return alert('Aguarde uma cotação válida e indique um valor.');if(side==='COMPRA'){if(amount>S.cash)return alert('Saldo virtual insuficiente.');let q=S.hold[s]||0;S.avg[s]=((S.avg[s]||0)*q+amount)/(q+amount/p);S.hold[s]=q+amount/p;S.cash-=amount}else{let q=S.hold[s]||0;if(!q)return alert('Não possui este ativo.');let qty=Math.min(q,amount/p),proceeds=qty*p;S.hold[s]=q-qty;S.cash+=proceeds;if(S.hold[s]<1e-10){delete S.hold[s];delete S.avg[s]}amount=proceeds}S.hist.push({side,s,amount,price:p,date:new Date().toLocaleString('pt-PT')});save();render()}
+$('buy').onclick=()=>trade('COMPRA');$('sell').onclick=()=>trade('VENDA');$('save').onclick=()=>{localStorage.setItem('tpkey',$('key').value.trim());alert('Chave guardada neste navegador.');refresh()};$('refresh').onclick=refresh;$('reset').onclick=()=>{if(confirm('Apagar a carteira e o histórico da simulação?')){S={cash:100,hold:{},avg:{},hist:[],prices:S.prices,changes:S.changes,selected:S.selected};save();render()}};
+render();refresh();setInterval(refresh,60000);
+</script></body></html>
