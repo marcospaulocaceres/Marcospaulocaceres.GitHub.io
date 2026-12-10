@@ -1,29 +1,27 @@
 
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TradePro</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d16;color:white;font-family:Arial,sans-serif;padding:18px}
+body{margin:0;padding:18px;background:#080d16;color:white;font-family:Arial,sans-serif}
 header{display:flex;justify-content:space-between;align-items:center}
-h1{color:#36d399;font-size:27px}
+h1{color:#36d399}
 small{color:#8b9bb4}
-.card{background:#121c2c;padding:18px;border-radius:15px;margin:15px 0;border:1px solid #26354b}
-.label{color:#9eacc1;font-size:13px}
-.value{font-size:27px;font-weight:bold;margin:10px 0}
-.green{color:#36d399}
-.red{color:#ff647c}
-button,select,input{padding:13px;border-radius:9px;border:1px solid #34445b;background:#1a293d;color:white;font-size:15px}
-button{background:#167c58;border:0;font-weight:bold;cursor:pointer}
-select,input{width:100%;margin:8px 0}
+.card{background:#121c2c;padding:17px;border-radius:13px;margin:14px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.label{color:#9eacc1;font-size:13px}
+.value{font-size:25px;font-weight:bold;margin:10px 0}
+button,select,input{padding:13px;border-radius:9px;border:1px solid #34445b;background:#1a293d;color:white;width:100%;margin:7px 0;font-size:15px}
+button{background:#167c58;font-weight:bold;cursor:pointer}
+.sell{background:#a83245}
+.green{color:#36d399}.red{color:#ff647c}
+canvas{width:100%;height:220px}
 h2{font-size:18px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-nav button{background:#26354b}
-canvas{width:100%;height:180px}
+.history{border-bottom:1px solid #34445b;padding:10px 0}
 </style>
 </head>
 <body>
@@ -33,51 +31,64 @@ canvas{width:100%;height:180px}
 <h1>TRADEPRO</h1>
 <small>Seu painel de trading</small>
 </div>
-<div>📈 <b>PRO</b></div>
+<b>🚀 PRO</b>
 </header>
 
 <div class="card">
-<div class="label">SALDO INICIAL</div>
+<div class="label">SALDO DISPONÍVEL</div>
 <div class="value" id="balance">€100,00</div>
-<small>Modo de simulação</small>
-</div>
-
 <div class="grid">
-<div class="card">
-<div class="label">LUCRO / PREJUÍZO</div>
-<div class="value green" id="profit">€0,00</div>
+<div>
+<div class="label">VALOR DA CARTEIRA</div>
+<div id="portfolio">€100,00</div>
 </div>
-<div class="card">
-<div class="label">OPERAÇÕES</div>
-<div class="value" id="operations">0</div>
+<div>
+<div class="label">LUCRO / PREJUÍZO</div>
+<div id="profit">€0,00</div>
+</div>
 </div>
 </div>
 
 <div class="card">
-<h2>📊 Mercados</h2>
-<select id="market">
-<option value="BTC">Bitcoin (BTC)</option>
-<option value="ETH">Ethereum (ETH)</option>
-<option value="AAPL">Apple (AAPL)</option>
-<option value="TSLA">Tesla (TSLA)</option>
-<option value="EURUSD">Euro / Dólar</option>
-<option value="PETR4">Petrobras (PETR4)</option>
+<h2>Mercados</h2>
+<select id="coin">
+<option value="bitcoin">Bitcoin (BTC)</option>
+<option value="ethereum">Ethereum (ETH)</option>
+<option value="solana">Solana (SOL)</option>
 </select>
-<div class="label">PREÇO DE REFERÊNCIA SIMULADO</div>
-<div class="value" id="price">€95,00</div>
-<canvas id="chart" width="600" height="180"></canvas>
-<small>Gráfico ilustrativo, não representa cotações em tempo real.</small>
+<div class="label">PREÇO REAL EM EUROS</div>
+<div class="value" id="price">A carregar...</div>
+<div id="change">A obter cotação...</div>
+<small id="updated">Aguardando dados...</small>
+</div>
+
+<div class="card">
+<h2>Gráfico de mercado — 24 horas</h2>
+<canvas id="chart"></canvas>
+<small>Histórico de preços em euros. Não representa uma previsão.</small>
+</div>
+
+<div class="card">
+<h2>🤖 Sinal técnico</h2>
+<div class="value" id="signal">A analisar...</div>
+<p id="signalText">Aguardando dados do mercado.</p>
+<small>Indicador experimental baseado na variação de 24 horas. Não garante resultados.</small>
 </div>
 
 <div class="card">
 <h2>⚡ Nova operação</h2>
-<label>Valor da operação (€)</label>
-<input id="amount" type="number" value="10" min="1" step="1">
+<div class="label">Valor da operação (€)</div>
+<input id="amount" type="number" value="5" min="1" step="1">
 <div class="grid">
 <button onclick="trade('buy')">COMPRAR</button>
-<button onclick="trade('sell')" style="background:#b63c52">VENDER</button>
+<button class="sell" onclick="trade('sell')">VENDER</button>
 </div>
-<p class="label">Operações apenas simuladas. Nenhuma ordem será enviada à bolsa.</p>
+<small>Operações apenas simuladas. Nenhuma ordem será enviada à bolsa.</small>
+</div>
+
+<div class="card">
+<h2>Minha carteira</h2>
+<div id="holdings">Sem ativos.</div>
 </div>
 
 <div class="card">
@@ -86,71 +97,229 @@ canvas{width:100%;height:180px}
 </div>
 
 <div class="card">
-<h2>🛡️ Gestão de risco</h2>
-<div class="label">Capital disponível</div>
-<div class="value" id="available">€100,00</div>
-<div class="label">Limite de risco sugerido por operação: 1%</div>
-<div class="value">€1,00</div>
+<h2>Gestão de risco</h2>
+<p>Capital inicial: €100,00</p>
+<p>Limite sugerido de risco por operação: €1,00</p>
+<p>Modo: Simulação</p>
 </div>
 
-<nav>
-<button onclick="location.reload()">Atualizar painel</button>
-</nav>
-
 <script>
-let balance=100;
-let operations=0;
-let profit=0;
-let positions=[];
-let prices={BTC:95,ETH:80,AAPL:180,TSLA:160,EURUSD:1.08,PETR4:7.50};
+const API="https://api.coingecko.com/api/v3";
+const names={
+ bitcoin:"Bitcoin",ethereum:"Ethereum",solana:"Solana"
+};
 
-function update(){
-document.getElementById('balance').innerText='€'+balance.toFixed(2);
-document.getElementById('profit').innerText='€'+profit.toFixed(2);
-document.getElementById('operations').innerText=operations;
-document.getElementById('available').innerText='€'+balance.toFixed(2);
-document.getElementById('price').innerText='€'+prices[market.value].toFixed(2);
+let state;
+try{
+ state=JSON.parse(localStorage.getItem("tradepro_data"));
+}catch(e){state=null;}
+
+if(!state || typeof state.cash!=="number"){
+ state={cash:100,holdings:{},history:[]};
+}
+
+let prices={};
+let changes={};
+let selected="bitcoin";
+let chartData=[];
+
+function money(n){
+ return Number(n).toLocaleString("pt-PT",{
+ style:"currency",currency:"EUR"
+ });
+}
+
+function save(){
+ localStorage.setItem("tradepro_data",JSON.stringify(state));
+ render();
+}
+
+function portfolioValue(){
+ let total=state.cash;
+ Object.keys(state.holdings).forEach(id=>{
+ total+= (state.holdings[id]||0)*(prices[id]||0);
+ });
+ return total;
+}
+
+function render(){
+ document.getElementById("balance").textContent=money(state.cash);
+ document.getElementById("portfolio").textContent=money(portfolioValue());
+
+ let profit=portfolioValue()-100;
+ let p=document.getElementById("profit");
+ p.textContent=money(profit);
+ p.className=profit>=0?"green":"red";
+
+ let html="";
+ Object.keys(names).forEach(id=>{
+ let qty=state.holdings[id]||0;
+ if(qty>0){
+ html+=`<div class="history">${names[id]}: ${qty.toFixed(8)} unidades — ${money(qty*(prices[id]||0))}</div>`;
+ }
+ });
+ document.getElementById("holdings").innerHTML=html||"Sem ativos.";
+
+ let history=state.history.slice().reverse();
+ document.getElementById("history").innerHTML=
+ history.length?history.map(h=>
+ `<div class="history">${h.type} ${h.coin} — ${money(h.amount)}<br><small>${h.date}</small></div>`
+ ).join(""):"Nenhuma operação realizada.";
+}
+
+async function loadPrices(){
+ try{
+ const ids="bitcoin,ethereum,solana";
+ const response=await fetch(
+ `${API}/simple/price?ids=${ids}&vs_currencies=eur&include_24hr_change=true`
+ );
+ if(!response.ok)throw new Error("Erro na cotação");
+ const data=await response.json();
+
+ Object.keys(names).forEach(id=>{
+ prices[id]=data[id].eur;
+ changes[id]=data[id].eur_24h_change;
+ });
+
+ document.getElementById("updated").textContent=
+ "Atualizado: "+new Date().toLocaleTimeString("pt-PT");
+
+ updateMarket();
+ render();
+ }catch(e){
+ document.getElementById("price").textContent="Cotação indisponível";
+ document.getElementById("updated").textContent=
+ "Erro ao obter dados. Tente novamente mais tarde.";
+ }
+}
+
+async function loadChart(){
+ try{
+ const response=await fetch(
+ `${API}/coins/${selected}/market_chart?vs_currency=eur&days=1`
+ );
+ if(!response.ok)throw new Error();
+ const data=await response.json();
+ chartData=data.prices.map(x=>x[1]);
+ drawChart();
+ }catch(e){
+ document.getElementById("signalText").textContent=
+ "Não foi possível carregar o gráfico.";
+ }
+}
+
+function updateMarket(){
+ let price=prices[selected];
+ let change=changes[selected];
+ if(price===undefined)return;
+
+ document.getElementById("price").textContent=money(price);
+
+ let c=document.getElementById("change");
+ c.textContent=(change>=0?"+":"")+change.toFixed(2)+"% nas últimas 24h";
+ c.className=change>=0?"green":"red";
+
+ let signal="AGUARDAR";
+ let description="Variação sem sinal forte.";
+
+ if(change>1.5){
+ signal="COMPRA";
+ description="Tendência positiva nas últimas 24 horas.";
+ }else if(change< -1.5){
+ signal="VENDA";
+ description="Tendência negativa nas últimas 24 horas.";
+ }
+
+ document.getElementById("signal").textContent=signal;
+ document.getElementById("signal").className=
+ signal==="COMPRA"?"green":signal==="VENDA"?"red":"value";
+ document.getElementById("signalText").textContent=description;
+}
+
+function drawChart(){
+ const canvas=document.getElementById("chart");
+ const ctx=canvas.getContext("2d");
+ const w=canvas.clientWidth;
+ const h=220;
+ const ratio=window.devicePixelRatio||1;
+ canvas.width=w*ratio;
+ canvas.height=h*ratio;
+ ctx.scale(ratio,ratio);
+ ctx.clearRect(0,0,w,h);
+
+ if(chartData.length<2)return;
+
+ let min=Math.min(...chartData);
+ let max=Math.max(...chartData);
+ let range=max-min||1;
+
+ ctx.beginPath();
+ chartData.forEach((v,i)=>{
+ let x=i/(chartData.length-1)*w;
+ let y=h-10-((v-min)/range)*(h-25);
+ if(i===0)ctx.moveTo(x,y);
+ else ctx.lineTo(x,y);
+ });
+ ctx.strokeStyle="#36d399";
+ ctx.lineWidth=2.5;
+ ctx.stroke();
 }
 
 function trade(type){
-let amount=Number(document.getElementById('amount').value);
-let price=prices[market.value];
+ let amount=Number(document.getElementById("amount").value);
+ let price=prices[selected];
 
-if(!amount || amount<=0 || amount>balance){
-alert('Valor inválido ou saldo insuficiente.');
-return;
+ if(!price){
+ alert("Aguarde a cotação do mercado.");
+ return;
+ }
+ if(!Number.isFinite(amount)||amount<=0){
+ alert("Introduza um valor válido.");
+ return;
+ }
+
+ let qty=state.holdings[selected]||0;
+
+ if(type==="buy"){
+ if(amount>state.cash){
+ alert("Saldo insuficiente.");
+ return;
+ }
+ state.cash-=amount;
+ state.holdings[selected]=qty+amount/price;
+ }else{
+ let value=qty*price;
+ if(amount>value){
+ alert("Não possui essa quantidade disponível.");
+ return;
+ }
+ state.holdings[selected]=qty-amount/price;
+ state.cash+=amount;
+ }
+
+ state.history.push({
+ type:type==="buy"?"COMPRA":"VENDA",
+ coin:names[selected],
+ amount:amount,
+ date:new Date().toLocaleString("pt-PT")
+ });
+
+ save();
 }
 
-let position={type,asset:market.value,amount,price};
-positions.push(position);
-balance-=amount;
-operations++;
+document.getElementById("coin").addEventListener("change",e=>{
+ selected=e.target.value;
+ updateMarket();
+ loadChart();
+});
 
-let row=document.createElement('p');
-row.innerText=(type==='buy'?'COMPRA ':'VENDA ')+position.asset+' — €'+amount.toFixed(2);
-document.getElementById('history').prepend(row);
+loadPrices();
+loadChart();
+render();
 
-update();
-}
-
-market.onchange=update;
-
-function draw(){
-let c=document.getElementById('chart');
-let ctx=c.getContext('2d');
-ctx.clearRect(0,0,c.width,c.height);
-ctx.strokeStyle='#36d399';
-ctx.lineWidth=3;
-ctx.beginPath();
-for(let i=0;i<30;i++){
-let y=90+Math.sin(i*.7)*30+Math.cos(i*.3)*15;
-if(i===0)ctx.moveTo(i*20,y);
-else ctx.lineTo(i*20,y);
-}
-ctx.stroke();
-}
-update();
-draw();
+setInterval(loadPrices,60000);
+setInterval(loadChart,300000);
+window.addEventListener("resize",drawChart);
 </script>
 </body>
 </html>
