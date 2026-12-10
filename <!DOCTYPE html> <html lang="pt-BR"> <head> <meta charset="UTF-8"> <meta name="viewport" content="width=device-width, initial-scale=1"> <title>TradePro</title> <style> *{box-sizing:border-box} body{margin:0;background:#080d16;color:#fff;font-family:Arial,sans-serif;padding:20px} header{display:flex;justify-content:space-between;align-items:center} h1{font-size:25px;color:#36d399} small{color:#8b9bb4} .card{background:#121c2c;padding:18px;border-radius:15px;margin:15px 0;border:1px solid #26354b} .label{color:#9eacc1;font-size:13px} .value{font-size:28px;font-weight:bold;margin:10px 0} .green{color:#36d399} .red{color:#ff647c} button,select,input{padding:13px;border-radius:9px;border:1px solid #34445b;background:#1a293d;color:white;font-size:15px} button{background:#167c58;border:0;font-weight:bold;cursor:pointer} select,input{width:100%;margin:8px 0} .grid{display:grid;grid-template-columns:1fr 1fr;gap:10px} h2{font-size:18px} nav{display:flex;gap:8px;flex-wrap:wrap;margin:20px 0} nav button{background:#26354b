@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradePro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d16;color:#fff;font-family:Arial,sans-serif;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:25px;color:#36d399}
+small{color:#8b9bb4}
+.card{background:#121c2c;padding:18px;border-radius:15px;margin:15px 0;border:1px solid #26354b}
+.label{color:#9eacc1;font-size:13px}
+.value{font-size:28px;font-weight:bold;margin:10px 0}
+.green{color:#36d399}
+.red{color:#ff647c}
+button,select,input{padding:13px;border-radius:9px;border:1px solid #34445b;background:#1a293d;color:white;font-size:15px}
+button{background:#167c58;border:0;font-weight:bold;cursor:pointer}
+select,input{width:100%;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2{font-size:18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+nav button{background:#26354b}
+nav button.active{background:#167c58}
+section{display:none}
+section.active{display:block}
+table{width:100%;font-size:13px;text-align:left;border-collapse:collapse}
+td,th{padding:10px 4px;border-bottom:1px solid #34445b}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<h1>TRADE PRO</h1>
+<small>Seu painel de investimentos</small>
+</div>
+<div>📈</div>
+</header>
+
+<nav>
+<button class="active" onclick="show('inicio',this)">Início</button>
+<button onclick="show('mercado',this)">Mercados</button>
+<button onclick="show('risco',this)">Gestão de risco</button>
+<button onclick="show('historico',this)">Operações</button>
+</nav>
+
+<section id="inicio" class="active">
+<div class="card">
+<div class="label">Capital inicial demonstrativo</div>
+<div class="value green" id="capital">€100,00</div>
+<small>Conta de simulação</small>
+</div>
+
+<div class="grid">
+<div class="card">
+<div class="label">Resultado</div>
+<div class="value green" id="resultado">€0,00</div>
+</div>
+<div class="card">
+<div class="label">Operações</div>
+<div class="value" id="total">0</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Resumo do mercado</h2>
+<p>🇺🇸 Mercado americano</p>
+<p>NYSE / NASDAQ</p>
+<p>🇧🇷 Mercado brasileiro</p>
+<p>B3 / Ibovespa</p>
+<small>Cotações ao vivo ainda não conectadas.</small>
+</div>
+</section>
+
+<section id="mercado">
+<div class="card">
+<h2>Escolher mercado</h2>
+<select id="mercadoEscolhido">
+<option value="EUA">Estados Unidos</option>
+<option value="BR">Brasil</option>
+</select>
+<h2>Ativo para acompanhar</h2>
+<select id="ativo">
+<option value="AAPL">Apple (AAPL)</option>
+<option value="NVDA">Nvidia (NVDA)</option>
+<option value="TSLA">Tesla (TSLA)</option>
+<option value="MSFT">Microsoft (MSFT)</option>
+<option value="PETR4">Petrobras (PETR4)</option>
+<option value="VALE3">Vale (VALE3)</option>
+<option value="ITUB4">Itaú (ITUB4)</option>
+<option value="BOVA11">Ibovespa ETF (BOVA11)</option>
+</select>
+<div class="card">
+<div class="label">Ativo selecionado</div>
+<div class="value" id="nomeAtivo">Apple</div>
+<small>Preço real será exibido após conexão com fornecedor de dados.</small>
+</div>
+<button onclick="acompanhar()">Adicionar à observação</button>
+<p id="aviso"></p>
+</div>
+</section>
+
+<section id="risco">
+<div class="card">
+<h2>Calculadora de risco</h2>
+<div class="label">Capital disponível (€)</div>
+<input id="saldo" type="number" value="100">
+<div class="label">Risco por operação (%)</div>
+<input id="percentual" type="number" value="1" step="0.1">
+<div class="label">Stop Loss (%)</div>
+<input id="stop" type="number" value="2" step="0.1">
+<button onclick="calcular()">Calcular operação</button>
+<div class="card">
+<div class="label">Valor máximo de perda</div>
+<div class="value red" id="perda">€1,00</div>
+<div class="label">Valor teórico da posição</div>
+<div class="value" id="posicao">€50,00</div>
+</div>
+<small>Simulação educativa. Não representa recomendação de compra ou venda.</small>
+</div>
+</section>
+
+<section id="historico">
+<div class="card">
+<h2>Registrar operação simulada</h2>
+<select id="tipo">
+<option value="ganho">Operação com lucro</option>
+<option value="perda">Operação com prejuízo</option>
+</select>
+<input id="valor" type="number" placeholder="Valor em euros" step="0.01">
+<button onclick="registrar()">Registrar resultado</button>
+</div>
+<div class="card">
+<h2>Histórico</h2>
+<table>
+<thead><tr><th>Tipo</th><th>Valor</th></tr></thead>
+<tbody id="lista"></tbody>
+</table>
+</div>
+</section>
+
+<script>
+let capital=100;
+let operacoes=0;
+let resultado=0;
+
+function show(id,btn){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+btn.classList.add('active');
+}
+
+function calcular(){
+let saldo=Number(document.getElementById('saldo').value);
+let risco=Number(document.getElementById('percentual').value);
+let stop=Number(document.getElementById('stop').value);
+if(saldo<=0||risco<=0||stop<=0){
+alert('Verifique os valores.');
+return;
+}
+let perda=saldo*risco/100;
+let posicao=perda/(stop/100);
+document.getElementById('perda').textContent='€'+perda.toFixed(2);
+document.getElementById('posicao').textContent='€'+posicao.toFixed(2);
+}
+
+function registrar(){
+let tipo=document.getElementById('tipo').value;
+let valor=Number(document.getElementById('valor').value);
+if(valor<=0||!Number.isFinite(valor)){
+alert('Digite um valor válido.');
+return;
+}
+if(tipo==='perda'&&valor>capital){
+alert('A perda não pode superar o capital disponível.');
+return;
+}
+if(tipo==='ganho'){
+capital+=valor;
+resultado+=valor;
+}else{
+capital-=valor;
+resultado-=valor;
+}
+operacoes++;
+document.getElementById('capital').textContent='€'+capital.toFixed(2);
+document.getElementById('resultado').textContent='€'+resultado.toFixed(2);
+document.getElementById('total').textContent=operacoes;
+let linha=document.createElement('tr');
+linha.innerHTML='<td>'+tipo+'</td><td>€'+valor.toFixed(2)+'</td>';
+document.getElementById('lista').prepend(linha);
+document.getElementById('valor').value='';
+}
+
+function acompanhar(){
+let ativo=document.getElementById('ativo').value;
+let mercado=document.getElementById('mercadoEscolhido').value;
+document.getElementById('aviso').textContent=
+ativo+' adicionado à observação ('+mercado+').';
+}
+
+document.getElementById('ativo').addEventListener('change',function(){
+document.getElementById('nomeAtivo').textContent=this.value;
+});
+
+calcular();
+</script>
+</body>
+</html>
