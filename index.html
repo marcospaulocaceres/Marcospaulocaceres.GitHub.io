@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradePro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d16;color:white;font-family:Arial,sans-serif;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{color:#36d399;font-size:27px}
+small{color:#8b9bb4}
+.card{background:#121c2c;padding:18px;border-radius:15px;margin:15px 0;border:1px solid #26354b}
+.label{color:#9eacc1;font-size:13px}
+.value{font-size:27px;font-weight:bold;margin:10px 0}
+.green{color:#36d399}
+.red{color:#ff647c}
+button,select,input{padding:13px;border-radius:9px;border:1px solid #34445b;background:#1a293d;color:white;font-size:15px}
+button{background:#167c58;border:0;font-weight:bold;cursor:pointer}
+select,input{width:100%;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2{font-size:18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+nav button{background:#26354b}
+canvas{width:100%;height:180px}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<h1>TRADEPRO</h1>
+<small>Seu painel de trading</small>
+</div>
+<div>📈 <b>PRO</b></div>
+</header>
+
+<div class="card">
+<div class="label">SALDO INICIAL</div>
+<div class="value" id="balance">€100,00</div>
+<small>Modo de simulação</small>
+</div>
+
+<div class="grid">
+<div class="card">
+<div class="label">LUCRO / PREJUÍZO</div>
+<div class="value green" id="profit">€0,00</div>
+</div>
+<div class="card">
+<div class="label">OPERAÇÕES</div>
+<div class="value" id="operations">0</div>
+</div>
+</div>
+
+<div class="card">
+<h2>📊 Mercados</h2>
+<select id="market">
+<option value="BTC">Bitcoin (BTC)</option>
+<option value="ETH">Ethereum (ETH)</option>
+<option value="AAPL">Apple (AAPL)</option>
+<option value="TSLA">Tesla (TSLA)</option>
+<option value="EURUSD">Euro / Dólar</option>
+<option value="PETR4">Petrobras (PETR4)</option>
+</select>
+<div class="label">PREÇO DE REFERÊNCIA SIMULADO</div>
+<div class="value" id="price">€95,00</div>
+<canvas id="chart" width="600" height="180"></canvas>
+<small>Gráfico ilustrativo, não representa cotações em tempo real.</small>
+</div>
+
+<div class="card">
+<h2>⚡ Nova operação</h2>
+<label>Valor da operação (€)</label>
+<input id="amount" type="number" value="10" min="1" step="1">
+<div class="grid">
+<button onclick="trade('buy')">COMPRAR</button>
+<button onclick="trade('sell')" style="background:#b63c52">VENDER</button>
+</div>
+<p class="label">Operações apenas simuladas. Nenhuma ordem será enviada à bolsa.</p>
+</div>
+
+<div class="card">
+<h2>📋 Histórico</h2>
+<div id="history">Nenhuma operação realizada.</div>
+</div>
+
+<div class="card">
+<h2>🛡️ Gestão de risco</h2>
+<div class="label">Capital disponível</div>
+<div class="value" id="available">€100,00</div>
+<div class="label">Limite de risco sugerido por operação: 1%</div>
+<div class="value">€1,00</div>
+</div>
+
+<nav>
+<button onclick="location.reload()">Atualizar painel</button>
+</nav>
+
+<script>
+let balance=100;
+let operations=0;
+let profit=0;
+let positions=[];
+let prices={BTC:95,ETH:80,AAPL:180,TSLA:160,EURUSD:1.08,PETR4:7.50};
+
+function update(){
+document.getElementById('balance').innerText='€'+balance.toFixed(2);
+document.getElementById('profit').innerText='€'+profit.toFixed(2);
+document.getElementById('operations').innerText=operations;
+document.getElementById('available').innerText='€'+balance.toFixed(2);
+document.getElementById('price').innerText='€'+prices[market.value].toFixed(2);
+}
+
+function trade(type){
+let amount=Number(document.getElementById('amount').value);
+let price=prices[market.value];
+
+if(!amount || amount<=0 || amount>balance){
+alert('Valor inválido ou saldo insuficiente.');
+return;
+}
+
+let position={type,asset:market.value,amount,price};
+positions.push(position);
+balance-=amount;
+operations++;
+
+let row=document.createElement('p');
+row.innerText=(type==='buy'?'COMPRA ':'VENDA ')+position.asset+' — €'+amount.toFixed(2);
+document.getElementById('history').prepend(row);
+
+update();
+}
+
+market.onchange=update;
+
+function draw(){
+let c=document.getElementById('chart');
+let ctx=c.getContext('2d');
+ctx.clearRect(0,0,c.width,c.height);
+ctx.strokeStyle='#36d399';
+ctx.lineWidth=3;
+ctx.beginPath();
+for(let i=0;i<30;i++){
+let y=90+Math.sin(i*.7)*30+Math.cos(i*.3)*15;
+if(i===0)ctx.moveTo(i*20,y);
+else ctx.lineTo(i*20,y);
+}
+ctx.stroke();
+}
+update();
+draw();
+</script>
+</body>
+</html>
